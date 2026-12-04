@@ -24,7 +24,8 @@ def metrics(spec: dict, result: dict) -> dict:
         "endpoints": len(endpoints),
         "methods": len({e.get("method") for e in endpoints}),
         "endpoints_with_4xx": sum(
-            1 for e in endpoints
+            1
+            for e in endpoints
             if any(400 <= c <= 599 for c in e.get("error_statuses") or [])
         ),
         "error_responses": len(errors.get("responses") or []),
@@ -49,7 +50,7 @@ async def run_with_retry(agent, request: str, attempts: int = 5) -> dict:
     for attempt in range(1, attempts + 1):
         try:
             return await run_once(agent, request, confirm=lambda _: True)
-        except Exception as exc:  # noqa: BLE001 — мережа й ліміти безкоштовного рівня
+        except Exception as exc:
             if attempt == attempts:
                 raise
             print(f"  retry {attempt}/{attempts} after {type(exc).__name__}: {exc}")
@@ -72,7 +73,9 @@ def done_keys(path: Path) -> set[tuple[str, str]]:
         return {(row["id"], row["system"]) for row in csv.DictReader(f)}
 
 
-async def experiment(team, solo, requests: list[dict], pause: float = 2.0) -> list[dict]:
+async def experiment(
+    team, solo, requests: list[dict], pause: float = 2.0
+) -> list[dict]:
     out = HERE / "results.csv"
     finished = done_keys(out)
     rows: list[dict] = []

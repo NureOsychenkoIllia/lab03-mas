@@ -17,10 +17,12 @@ async def run_with_retry(agent, request: str, attempts: int = 5) -> dict:
     for attempt in range(1, attempts + 1):
         try:
             return await run_once(agent, request, confirm=lambda _: True)
-        except Exception as exc:  # noqa: BLE001 — мережа й ліміти безкоштовного рівня
+        except Exception as exc:
             if attempt == attempts:
                 raise
-            print(f"  retry {attempt}/{attempts} after {type(exc).__name__}", flush=True)
+            print(
+                f"  retry {attempt}/{attempts} after {type(exc).__name__}", flush=True
+            )
             await asyncio.sleep(30 * attempt)
     raise AssertionError("unreachable")
 

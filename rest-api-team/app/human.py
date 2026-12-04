@@ -19,8 +19,12 @@ SCHEMA = ToolConfirmation
 def build_question(ctx: Context) -> str:
     security = ctx.state.get("security") or {}
     verdict = ctx.state.get("verdict") or {}
-    high = [r.get("endpoint") for r in security.get("rules", []) if r.get("risk") == "high"]
-    blockers = [f for f in verdict.get("findings", []) if f.get("severity") == "blocker"]
+    high = [
+        r.get("endpoint") for r in security.get("rules", []) if r.get("risk") == "high"
+    ]
+    blockers = [
+        f for f in verdict.get("findings", []) if f.get("severity") == "blocker"
+    ]
     return (
         f"Публікувати специфікацію? Рішення рев'юера: {verdict.get('decision')}, "
         f"відкритих blocker-зауважень: {len(blockers)}, "
@@ -48,7 +52,10 @@ def request_confirmation(ctx: Context, node_input: Any) -> Generator[Any, None, 
         yield create_confirmation_request_input(
             node_path=ctx.node_path,
             tool_name="publish_specification",
-            args={"decision": verdict.get("decision"), "revisions": ctx.state.get("revisions", 0)},
+            args={
+                "decision": verdict.get("decision"),
+                "revisions": ctx.state.get("revisions", 0),
+            },
             hint=build_question(ctx),
             confirmation_payload={"findings": verdict.get("findings", [])},
         )

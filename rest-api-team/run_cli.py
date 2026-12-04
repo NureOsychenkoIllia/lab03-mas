@@ -11,7 +11,6 @@ from collections import defaultdict
 from pathlib import Path
 
 from google.adk import Workflow
-from google.adk.events.request_input import RequestInput
 from google.adk.runners import InMemoryRunner
 from google.adk.workflow.utils._workflow_hitl_utils import create_request_input_response
 from google.genai import types
@@ -38,8 +37,12 @@ async def drain(runner, session, message, trace, calls, tokens, started) -> list
     ):
         text = text_of(event)
         route = event.actions.route if event.actions else None
-        from_model = text and event.author != "user" and not (
-            isinstance(runner.agent, Workflow) and event.author == runner.agent.name
+        from_model = (
+            text
+            and event.author != "user"
+            and not (
+                isinstance(runner.agent, Workflow) and event.author == runner.agent.name
+            )
         )
         if event.usage_metadata or from_model:
             calls[event.author] += 1
@@ -58,7 +61,10 @@ async def drain(runner, session, message, trace, calls, tokens, started) -> list
             if call.name == "adk_request_input":
                 args = call.args or {}
                 pending.append(
-                    {"id": call.id, "message": args.get("hint") or args.get("message", "")}
+                    {
+                        "id": call.id,
+                        "message": args.get("hint") or args.get("message", ""),
+                    }
                 )
     return pending
 
@@ -66,7 +72,7 @@ async def drain(runner, session, message, trace, calls, tokens, started) -> list
 def ask_human(message: str) -> bool:
     print(f"\n{message}")
     try:
-        return input("Підтвердити публікацію? [y/N] ").strip().lower() in {"y", "так", "y"}
+        return input("Підтвердити публікацію? [y/N] ").strip().lower() in {"y", "так"}
     except EOFError:
         return False
 
@@ -124,13 +130,18 @@ def main() -> None:
 
     parser = argparse.ArgumentParser()
     parser.add_argument("request")
-    parser.add_argument("--mode", choices=["team", "solo", "coordinator"], default="team")
+    parser.add_argument(
+        "--mode", choices=["team", "solo", "coordinator"], default="team"
+    )
     parser.add_argument("--yes", action="store_true", help="підтверджувати без питання")
     args = parser.parse_args()
 
     model = Gemini(model=MODEL, retry_options=types.HttpRetryOptions(attempts=3))
-    builders = {"team": build_workflow, "solo": build_solo_agent,
-                "coordinator": build_coordinator}
+    builders = {
+        "team": build_workflow,
+        "solo": build_solo_agent,
+        "coordinator": build_coordinator,
+    }
     agent = builders[args.mode](model)
     confirm = (lambda _: True) if args.yes else ask_human
     result = asyncio.run(run_once(agent, args.request, confirm))

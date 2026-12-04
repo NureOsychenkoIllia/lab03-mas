@@ -27,8 +27,10 @@ class ScriptedLlm(BaseLlm):
             if marker in instruction:
                 self.calls.append(marker)
                 reply = replies.pop(0) if len(replies) > 1 else replies[0]
-                text = reply if isinstance(reply, str) else json.dumps(
-                    reply, ensure_ascii=False
+                text = (
+                    reply
+                    if isinstance(reply, str)
+                    else json.dumps(reply, ensure_ascii=False)
                 )
                 yield LlmResponse(
                     content=types.Content(role="model", parts=[types.Part(text=text)])

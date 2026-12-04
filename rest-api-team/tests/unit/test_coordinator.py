@@ -38,7 +38,9 @@ class CallingLlm(BaseLlm):
 
 
 def test_coordinator_delegates_to_one_expert():
-    result = asyncio.run(run_once(build_coordinator(CallingLlm(model="scripted")), REQUEST))
+    result = asyncio.run(
+        run_once(build_coordinator(CallingLlm(model="scripted")), REQUEST)
+    )
     authors = [step["author"] for step in result["trace"]]
     assert "error_expert" in authors
     assert "resource_expert" not in authors and "security_expert" not in authors

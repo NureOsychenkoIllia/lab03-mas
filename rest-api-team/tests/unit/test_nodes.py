@@ -42,7 +42,10 @@ def test_spec_passes_all_checks():
     [
         ({**RESOURCES["endpoints"][1], "method": "FETCH"}, "не з переліку HTTP"),
         ({**RESOURCES["endpoints"][1], "path": "leases"}, "починатися з /"),
-        ({**RESOURCES["endpoints"][1], "error_statuses": [200]}, "немає жодної відповіді 4xx"),
+        (
+            {**RESOURCES["endpoints"][1], "error_statuses": [200]},
+            "немає жодної відповіді 4xx",
+        ),
         (
             {**RESOURCES["endpoints"][1], "error_statuses": [500]},
             "немає жодної відповіді саме 4xx",
@@ -128,9 +131,20 @@ def test_gate_publishes_on_approve():
 
 def test_gate_sends_back_with_feedback():
     c = ctx()
-    event = gate(c, {"decision": "REVISE", "findings": [
-        {"severity": "blocker", "endpoint": "create_lease", "problem": "p", "fix": "f"}
-    ]})
+    event = gate(
+        c,
+        {
+            "decision": "REVISE",
+            "findings": [
+                {
+                    "severity": "blocker",
+                    "endpoint": "create_lease",
+                    "problem": "p",
+                    "fix": "f",
+                }
+            ],
+        },
+    )
     assert event.actions.route == "revise"
     assert c.state["feedback"] == "create_lease: f"
 
@@ -189,9 +203,17 @@ def test_report_lists_format_and_review_findings():
         "resources": RESOURCES,
         "errors": ERRORS,
         "security": SECURITY,
-        "verdict": {"decision": "REVISE", "findings": [
-            {"severity": "blocker", "endpoint": "create_lease", "problem": "p", "fix": "f"}
-        ]},
+        "verdict": {
+            "decision": "REVISE",
+            "findings": [
+                {
+                    "severity": "blocker",
+                    "endpoint": "create_lease",
+                    "problem": "p",
+                    "fix": "f",
+                }
+            ],
+        },
         "revisions": 3,
         "stop_reason": "max_revisions",
         "format_issues": ["Потрібно 2-6 ендпоінтів, отримано 1."],

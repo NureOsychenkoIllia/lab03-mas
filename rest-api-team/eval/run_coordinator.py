@@ -35,7 +35,7 @@ async def run_with_retry(agent, request: str, attempts: int = 5) -> dict:
     for attempt in range(1, attempts + 1):
         try:
             return await run_once(agent, request, confirm=lambda _: True)
-        except Exception as exc:  # noqa: BLE001 — мережа й ліміти безкоштовного рівня
+        except Exception as exc:
             if attempt == attempts:
                 raise
             print(f"  retry {attempt}/{attempts} after {type(exc).__name__}")
@@ -51,8 +51,10 @@ async def main() -> None:
     from app.coordinator import build_coordinator
 
     model = Gemini(model=MODEL, retry_options=types.HttpRetryOptions(attempts=3))
-    requests = {item["id"]: item for item in json.loads(
-        (HERE / "requests.json").read_text(encoding="utf-8"))}
+    requests = {
+        item["id"]: item
+        for item in json.loads((HERE / "requests.json").read_text(encoding="utf-8"))
+    }
     rows = []
     for request_id in IDS:
         request = requests[request_id]["request"]
@@ -63,7 +65,12 @@ async def main() -> None:
             ):
                 result = await run_with_retry(agent, request)
                 rows.append(
-                    {"id": request_id, "repeat": repeat, "system": system, **summarize(result)}
+                    {
+                        "id": request_id,
+                        "repeat": repeat,
+                        "system": system,
+                        **summarize(result),
+                    }
                 )
                 print(rows[-1])
                 await asyncio.sleep(3)

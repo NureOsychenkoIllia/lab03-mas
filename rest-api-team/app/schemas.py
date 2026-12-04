@@ -15,13 +15,21 @@ class Endpoint(BaseModel):
     """Один ендпоінт специфікації: ресурс, метод, успішна й помилкові відповіді."""
 
     name: str = Field(description="Machine-readable name, snake_case, e.g. list_leases")
-    path: str = Field(description="Absolute path starting with /, e.g. /api/v1/leases/{id}")
-    method: HttpMethod = Field(description="Exactly one HTTP method from the allowed list")
-    purpose: str = Field(description="One sentence: what the endpoint does for the client")
+    path: str = Field(
+        description="Absolute path starting with /, e.g. /api/v1/leases/{id}"
+    )
+    method: HttpMethod = Field(
+        description="Exactly one HTTP method from the allowed list"
+    )
+    purpose: str = Field(
+        description="One sentence: what the endpoint does for the client"
+    )
     request_fields: list[str] = Field(
         description="Request body or query fields as 'name: type' strings; empty for GET"
     )
-    success_status: int = Field(ge=200, le=299, description="2xx status code on success")
+    success_status: int = Field(
+        ge=200, le=299, description="2xx status code on success"
+    )
     error_statuses: list[int] = Field(
         description="Status codes the endpoint returns on failure; at least one 4xx"
     )
@@ -31,8 +39,12 @@ class Endpoint(BaseModel):
 class ResourcePlan(BaseModel):
     """Вихід агента-проєктувальника ресурсів."""
 
-    overview: str = Field(description="Two sentences: the resource model and its base path")
-    endpoints: list[Endpoint] = Field(description="2-6 endpoints that cover the request")
+    overview: str = Field(
+        description="Two sentences: the resource model and its base path"
+    )
+    endpoints: list[Endpoint] = Field(
+        description="2-6 endpoints that cover the request"
+    )
 
 
 class ErrorResponse(BaseModel):
@@ -61,7 +73,9 @@ class SecurityRule(BaseModel):
     endpoint: str = Field(description="Name of the endpoint the rule applies to")
     risk: Risk = Field(description="How damaging a breach of this endpoint is")
     requirement: str = Field(description="What must hold, e.g. 'owner only'")
-    control: str = Field(description="Concrete mechanism: token check, rate limit, audit log")
+    control: str = Field(
+        description="Concrete mechanism: token check, rate limit, audit log"
+    )
 
 
 class SecurityPlan(BaseModel):

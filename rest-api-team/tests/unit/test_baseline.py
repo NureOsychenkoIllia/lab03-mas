@@ -2,11 +2,10 @@
 
 import asyncio
 
+from app.baseline import build_solo_agent
 from run_cli import run_once
 from tests.fixtures import APPROVE, ERRORS, REQUEST, RESOURCES, SECURITY
 from tests.scripted import ScriptedLlm
-
-from app.baseline import build_solo_agent
 
 SOLO_MARKER = "You are a whole backend team in one person"
 

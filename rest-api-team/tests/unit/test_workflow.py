@@ -55,7 +55,7 @@ def test_approved_on_first_round():
 
 
 def test_researcher_output_reaches_the_designer():
-    result, model = run(happy())
+    result, _ = run(happy())
     state = result["state"]
     assert state["knowledge"]["citations"][0].startswith("[[")
     nodes = [step["node"] for step in result["trace"]]

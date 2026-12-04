@@ -1,7 +1,6 @@
 """Детерміновані вузли графа: перевірки і маршрутизація без LLM."""
 
 import json
-import re
 from typing import Any
 
 from google.adk import Context, Event
@@ -93,7 +92,8 @@ def gate(ctx: Context, node_input: Any) -> Event:
         ctx.state["stop_reason"] = "max_revisions"
         return Event(route="publish", output=verdict)
     ctx.state["feedback"] = "; ".join(
-        f"{f.get('endpoint', '?')}: {f.get('fix', '')}" for f in verdict.get("findings", [])
+        f"{f.get('endpoint', '?')}: {f.get('fix', '')}"
+        for f in verdict.get("findings", [])
     )
     return Event(route="revise", output=verdict)
 
@@ -106,7 +106,9 @@ def risky(verdict: dict) -> bool:
     наважилася прийняти. Відкриті blocker-зауваження теж вимагають людини.
     """
     approved = verdict.get("decision") == "APPROVE"
-    blockers = [f for f in verdict.get("findings", []) if f.get("severity") == "blocker"]
+    blockers = [
+        f for f in verdict.get("findings", []) if f.get("severity") == "blocker"
+    ]
     return not approved or bool(blockers)
 
 
