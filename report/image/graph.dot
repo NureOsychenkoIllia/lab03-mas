@@ -1,0 +1,37 @@
+digraph rest_api_team {
+  rankdir=TB;
+  node [fontname="Helvetica", fontsize=11, style=filled];
+  edge [fontname="Helvetica", fontsize=9];
+  "__START__" [shape=ellipse, fillcolor="#dbeafe"];
+  "intake" [shape=box, fillcolor="#dcfce7"];
+  "kb_researcher" [shape=ellipse, fillcolor="#dbeafe"];
+  "reject" [shape=box, fillcolor="#dcfce7"];
+  "resource_designer" [shape=ellipse, fillcolor="#dbeafe"];
+  "error_designer" [shape=ellipse, fillcolor="#dbeafe"];
+  "security_reviewer" [shape=ellipse, fillcolor="#dbeafe"];
+  "parts" [shape=diamond, fillcolor="#fef9c3"];
+  "assemble" [shape=box, fillcolor="#dcfce7"];
+  "format_check" [shape=box, fillcolor="#dcfce7"];
+  "api_reviewer" [shape=ellipse, fillcolor="#dbeafe"];
+  "gate" [shape=box, fillcolor="#dcfce7"];
+  "request_confirmation" [shape=box, fillcolor="#dcfce7"];
+  "publish" [shape=box, fillcolor="#dcfce7"];
+  "__START__" -> "intake";
+  "intake" -> "kb_researcher" [label="ok"];
+  "intake" -> "reject" [label="reject"] [style=dashed];
+  "kb_researcher" -> "resource_designer";
+  "resource_designer" -> "error_designer";
+  "resource_designer" -> "security_reviewer";
+  "error_designer" -> "parts";
+  "security_reviewer" -> "parts";
+  "parts" -> "assemble";
+  "assemble" -> "format_check" [label="ok"];
+  "assemble" -> "reject" [label="incomplete"] [style=dashed];
+  "format_check" -> "api_reviewer" [label="ok"];
+  "format_check" -> "resource_designer" [label="fix"] [style=dashed];
+  "api_reviewer" -> "gate";
+  "gate" -> "resource_designer" [label="revise"] [style=dashed];
+  "gate" -> "request_confirmation" [label="publish"];
+  "request_confirmation" -> "publish" [label="approved"];
+  "request_confirmation" -> "reject" [label="rejected"] [style=dashed];
+}

@@ -1,0 +1,15 @@
+# Ключі й локальні налаштування
+**/.env
+**/.venv/
+**/__pycache__/
+**/.pytest_cache/
+**/.ruff_cache/
+
+# Результати запусків, зібрані звіти та архіви
+rest-api-team/runs/
+rest-api-team/eval/results.csv
+rest-api-team/eval/coordinator.csv
+rest-api-team/eval/reports_raw/
+rest-api-team/eval/blind/
+rest-api-team/chroma_data/
+*.zip
