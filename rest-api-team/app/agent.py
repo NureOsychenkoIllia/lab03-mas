@@ -19,6 +19,19 @@ load_dotenv()
 MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
 
+def build_model() -> BaseLlm:
+    """Модель ADK: Gemini API або локальний OpenAI-сумісний сервер llama.cpp."""
+    if os.getenv("ADK_LLM_BACKEND", "gemini").strip().lower() == "local":
+        from google.adk.models.lite_llm import LiteLlm
+
+        return LiteLlm(
+            model=os.getenv("LOCAL_MODEL", "openai/spark"),
+            api_base=os.getenv("LOCAL_API_BASE", "http://127.0.0.1:8095/v1"),
+            api_key=os.getenv("LOCAL_API_KEY", "local"),
+        )
+    return Gemini(model=MODEL, retry_options=types.HttpRetryOptions(attempts=3))
+
+
 def build_workflow(model: BaseLlm | str) -> Workflow:
     a = build_agents(model)
     parts = JoinNode(name="parts")  # чекає на три паралельні гілки
@@ -44,8 +57,6 @@ def build_workflow(model: BaseLlm | str) -> Workflow:
     )
 
 
-root_agent = build_workflow(
-    Gemini(model=MODEL, retry_options=types.HttpRetryOptions(attempts=3))
-)
+root_agent = build_workflow(build_model())
 
 app = App(root_agent=root_agent, name="app")

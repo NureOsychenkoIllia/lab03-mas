@@ -1,11 +1,25 @@
 """LLM-агенти команди. Модель передається параметром: у тестах її підміняють."""
 
+import os
+
 from google.adk import Agent
 from google.adk.models.base_llm import BaseLlm
+from google.genai import types
 from pydantic import BaseModel, Field
 
 from .knowledge import load_search
 from .schemas import ErrorPlan, ResourcePlan, SecurityPlan, Verdict
+
+# Локальна модель спершу пише міркування, і вони теж витрачають ліміт токенів
+LOCAL_OUTPUT_TOKENS = int(os.getenv("LOCAL_MAX_OUTPUT_TOKENS", "4096"))
+
+
+def generation_config(model: BaseLlm | str) -> types.GenerateContentConfig | None:
+    """Бюджет токенів для локального бекенду; Gemini бере типовий."""
+    if isinstance(model, BaseLlm):
+        return types.GenerateContentConfig(max_output_tokens=LOCAL_OUTPUT_TOKENS)
+    return None
+
 
 LANGUAGE = (
     "Write all text values in Ukrainian; keep HTTP methods, paths, status codes "
@@ -49,6 +63,7 @@ Cite the notes you used as Obsidian links exactly as the fragments give them.
 """,
         tools=[load_search()],
         output_schema=KnowledgeNotes,
+        generate_content_config=generation_config(model),
         output_key="knowledge",
     )
     designer = Agent(
@@ -76,6 +91,7 @@ PUT or PATCH to update, DELETE to remove.
 {LANGUAGE}
 """,
         output_schema=ResourcePlan,
+        generate_content_config=generation_config(model),
         output_key="resources",
     )
     errors = Agent(
@@ -94,6 +110,7 @@ conflict, auth failure. Do not design new endpoints.
 {LANGUAGE}
 """,
         output_schema=ErrorPlan,
+        generate_content_config=generation_config(model),
         output_key="errors",
     )
     security = Agent(
@@ -112,6 +129,7 @@ Only rules that follow from these endpoints; no generic advice lists.
 {LANGUAGE}
 """,
         output_schema=SecurityPlan,
+        generate_content_config=generation_config(model),
         output_key="security",
     )
     reviewer = Agent(
@@ -136,6 +154,7 @@ produce a contract a client cannot implement.
 {LANGUAGE}
 """,
         output_schema=Verdict,
+        generate_content_config=generation_config(model),
         output_key="verdict",
     )
     return {

@@ -58,6 +58,22 @@ uv run python -m eval.blind_eval        # перемішані звіти для
 Обидва сценарії повторюють запуск на тимчасових відмовах (429, 503) і зберігають кожен рядок,
 тому після вичерпання ліміту їх можна продовжити.
 
+## Локальна модель
+
+Систему прогнано і на локальній моделі через `llama-server` (OpenAI-сумісний інтерфейс):
+
+```sh
+llama-server -m /mnt/data_m2/models/Spark-X2.6-4B-Q4_K_M.gguf \
+  --host 127.0.0.1 --port 8095 -c 16384 --jinja \
+  --reasoning-budget 256 --reasoning-format deepseek
+ADK_LLM_BACKEND=local LOCAL_MODEL=openai/spark LOCAL_API_BASE=http://127.0.0.1:8095/v1 \
+  uv run python run_cli.py "<запит>" --mode team --yes
+```
+
+`--reasoning-budget` потрібен, бо модель пише міркування окремим полем: без обмеження весь
+бюджет токенів іде на них, і агент повертає порожній текст. Агентам для цього ж випадку
+задано `LOCAL_MAX_OUTPUT_TOKENS` (типово 4096).
+
 ## База знань ЛР 2
 
 Дослідник викликає `search_knowledge` з проєкту ЛР 2. Достатньо вказати в `.env` шлях

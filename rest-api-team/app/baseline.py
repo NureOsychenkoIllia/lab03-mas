@@ -3,7 +3,7 @@
 from google.adk import Agent
 from google.adk.models.base_llm import BaseLlm
 
-from .agents import LANGUAGE, REQUEST_RULE
+from .agents import LANGUAGE, REQUEST_RULE, generation_config
 from .schemas import SoloSpec
 
 
@@ -27,5 +27,6 @@ For the request produce, in one answer:
 {LANGUAGE}
 """,
         output_schema=SoloSpec,
+        generate_content_config=generation_config(model),
         output_key="solo",
     )

@@ -28,15 +28,12 @@ async def run_with_retry(agent, request: str, attempts: int = 5) -> dict:
 
 
 async def main() -> None:
-    from google.adk.models import Gemini
-    from google.genai import types
-
-    from app.agent import MODEL, build_workflow
+    from app.agent import build_model, build_workflow
     from app.baseline import build_solo_agent
     from app.nodes import render_report
 
     OUT.mkdir(exist_ok=True)
-    model = Gemini(model=MODEL, retry_options=types.HttpRetryOptions(attempts=3))
+    model = build_model()
     requests = json.loads((HERE / "requests.json").read_text(encoding="utf-8"))
     for item in requests:
         for system, agent in (

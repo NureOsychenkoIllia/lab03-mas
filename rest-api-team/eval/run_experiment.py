@@ -98,13 +98,10 @@ async def experiment(
 
 
 def main() -> None:
-    from google.adk.models import Gemini
-    from google.genai import types
-
-    from app.agent import MODEL, build_workflow
+    from app.agent import build_model, build_workflow
     from app.baseline import build_solo_agent
 
-    model = Gemini(model=MODEL, retry_options=types.HttpRetryOptions(attempts=3))
+    model = build_model()
     requests = json.loads((HERE / "requests.json").read_text(encoding="utf-8"))
     rows = asyncio.run(
         experiment(build_workflow(model), build_solo_agent(model), requests)

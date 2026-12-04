@@ -121,9 +121,7 @@ async def run_once(agent, request: str, confirm=None) -> dict:
 
 
 def main() -> None:
-    from google.adk.models import Gemini
-
-    from app.agent import MODEL, build_workflow
+    from app.agent import build_model, build_workflow
     from app.baseline import build_solo_agent
     from app.coordinator import build_coordinator
     from app.nodes import render_report
@@ -136,7 +134,7 @@ def main() -> None:
     parser.add_argument("--yes", action="store_true", help="підтверджувати без питання")
     args = parser.parse_args()
 
-    model = Gemini(model=MODEL, retry_options=types.HttpRetryOptions(attempts=3))
+    model = build_model()
     builders = {
         "team": build_workflow,
         "solo": build_solo_agent,
